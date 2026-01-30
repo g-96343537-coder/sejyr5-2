@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>五年级历史测验：君主制度的改变</title>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+body {
+  font-family: "ZCOOL KuaiLe", "Microsoft YaHei", sans-serif;
+  font-size: 18px; 
+  /* 背景图保持原样，或者你可以换成更有历史感的图片 */
+  background: url('https://img95.699pic.com/photo/50365/0683.jpg_wh860.jpg') no-repeat center center fixed;
+  background-size: cover;
+  padding: 20px;
+  color: #000;
+  overflow-x: hidden;
+}
+
+/* 主标题 */
+h1 {
+  font-size: 2.4rem;
+  text-align: center;
+  margin-bottom: 20px;
+  color: #2c3e50;
+  text-shadow: 2px 2px 4px rgba(255,255,255,0.8);
+}
+
+/* 页码 */
+#q-index {
+  font-size: 1.6rem;
+  margin-bottom: 15px;
+}
+
+/* 浮现层：覆盖题目和选项 */
+#quiz-container {
+  background: rgba(255,255,255,0.9);
+  padding: 24px 28px;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35), 0 0 20px rgba(255,255,255,0.2) inset;
+  backdrop-filter: blur(6px);
+  max-width: 900px;
+  margin: auto;
+  opacity: 0.8;
+  animation: fadeIn 0.8s forwards, floatUpDown 3s ease-in-out infinite alternate;
+}
+
+/* 渐显动画 */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 轻微漂浮动画 */
+@keyframes floatUpDown {
+  0% { transform: translateY(0px); }
+  100% { transform: translateY(-6px); }
+}
+
+/* 题目 */
+#question {
+  font-size: 2rem;
+  margin-bottom: 25px;
+  line-height: 1.4;
+}
+
+/* 选项浮现框 */
+.opt {
+  font-size: 1.8rem; /* 历史题目文字较多，稍微调小一点字体 */
+  padding: 16px 22px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  border: 3px solid #d0d0d0;
+  background: rgba(255,255,255,0.95);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.opt:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+}
+.opt.correct { background: rgba(90, 220, 100,0.9); border-color: #56d56c; }
+.opt.wrong { background: rgba(255, 200, 200,0.9); border-color: #ff7b7b; }
+
+/* 按钮样式 */
+#nextBtn, #finishBtn {
+  font-size: 1.8rem;
+  padding: 14px 28px;
+  background: #7dbbff;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  margin-top: 20px;
+  color: white;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+}
+#nextBtn:hover, #finishBtn:hover {
+    background: #5ca0e5;
+}
+
+#finishBtn { display:none; }
+#restart {
+  font-size: 1.3rem;
+  padding: 8px 18px;
+  margin-left: 12px;
+  background-color: #f1c40f;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* 分数和结果 */
+.score {
+  font-size: 1.6rem;
+  margin-top: 15px;
+}
+#result {
+  margin-top: 25px;
+  font-size: 2rem;
+  font-weight: bold;
+  text-align: center;
+  color: #1a1a1a;
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+}
+</style>
+</head>
+<body>
+<h1>五年级历史测验：君主制度的改变</h1>
+
+<div id="quiz-container">
+  <div id="q-index">第 <span id="cur">1</span> / <span id="total">0</span> 题</div>
+  <div id="question"></div>
+  <div id="options"></div>
+  <div class="controls">
+    <div class="score" id="score">得分：0</div>
+    <button id="nextBtn" disabled>下一题</button>
+    <button id="finishBtn">完成测验</button>
+    <button id="restart">重做</button>
+  </div>
+  <div id="result"></div>
+</div>
+
+<script>
+// ====== 历史题库 ======
+// 格式：ID,题目内容 A. 选项A B. 选项B C. 选项C D. 选项D,正确答案字母
+const rawData = `
+11,在早期马来王国，苏丹所颁布的谕令（Titah）被视为什么？ A. 建议 B. 法律 C. 传说 D. 宗教教义,B
+12,哪一个机构负责从九位马来统治者中推选出国家元首？ A. 内阁 B. 国会 C. 马来统治者理事会 D. 联邦法院,C
+13,“君主立宪制度”的核心意义是什么？ A. 君主拥有绝对的权力，不受法律约束 B. 君主必须根据宪法来行使权力 C. 君主完全没有权力，只是象征 D. 君主由人民投票选举产生,B
+14,在州（State）的层面上，谁是伊斯兰教的最高领袖？ A. 州务大臣 B. 首相 C. 苏丹或拉惹 D. 宗教局局长,C
+15,英殖民时期，英国人引入了什么制度来介入马来半岛的行政？ A. 顾问制度 B. 民主制度 C. 轮任制度 D. 共和制度,A
+16,现任国家元首的任期是多久？ A. 3年 B. 5年 C. 10年 D. 终身制,B
+17,在现代的州行政结构中，协助“州务大臣”管理州属的机构叫什么？ A. 内阁 B. 州行政议会 C. 市议会 D. 乡村委员会,B
+18,为什么我们说马来西亚的君主制度是“独特”的？ A. 因为我们是世界上唯一的君主制国家 B. 因为我们的君主拥有绝对权力 C. 因为我们实行九位统治者轮流担任国家元首的制度 D. 因为我们的君主是由外国委任的,C
+19,日据时期，苏丹虽然没有行政权，但依然掌管什么事务？ A. 军事与外交 B. 经济与贸易 C. 伊斯兰教与马来风俗 D. 所有的法律事务,C
+20,作为一个爱国的学生，我们应该如何通过行动来捍卫君主制度？ A. 拒绝唱国歌 B. 尊重国徽和国家元首的肖像 C. 随意批评国家领袖 D. 不遵守国家法律,B
+`;
+
+// ====== 解析 CSV ======
+const data = rawData.trim().split("\n").map(line=>{
+  const parts = line.split(",");
+  const answer = parts.pop().trim().toUpperCase();
+  const qid = parts.shift();
+  // 因为题目或选项中可能包含逗号，所以中间的部分重新组合
+  const full = parts.join(",").trim();
+
+  // 寻找选项开始的位置
+  const optStart = full.indexOf("A.");
+  const qtext = full.slice(0, optStart).trim();
+  const optRaw = full.slice(optStart);
+
+  // 正则分割选项
+  const optParts = optRaw.split(/\s(?=[A-D]\.\s)/).map(s=>s.trim());
+  const opts = optParts.map(op => op.replace(/^[A-D]\.\s*/, ""));
+  while (opts.length < 4) opts.push("(缺失)");
+
+  return { q: qtext, options: opts, answer: {A:0,B:1,C:2,D:3}[answer] };
+});
+
+// ====== 显示题目 ======
+let current=0, score=0, answered=false;
+document.getElementById('total').textContent = data.length;
+
+function loadQuestion(){
+  answered=false;
+  document.getElementById('nextBtn').disabled = true;
+  document.getElementById('finishBtn').style.display = 'none';
+  document.getElementById('result').textContent = '';
+  const q = data[current];
+  document.getElementById('question').innerHTML = q.q;
+  document.getElementById('cur').textContent = current+1;
+
+  const optsDiv = document.getElementById('options');
+  optsDiv.innerHTML = '';
+  q.options.forEach((opt,i)=>{
+    const div = document.createElement('div');
+    div.className='opt';
+    div.innerHTML = opt;
+    div.addEventListener('click',()=>selectOption(div,i));
+    optsDiv.appendChild(div);
+  });
+
+  // 即使没有公式，调用一下也不会报错
+  if(window.MathJax) MathJax.typesetPromise();
+}
+
+function selectOption(el,index){
+  if(answered) return;
+  answered=true;
+  const q = data[current];
+  const all = document.querySelectorAll('.opt');
+  all.forEach((d,i)=>{ if(i===q.answer) d.classList.add('correct'); });
+  if(index!==q.answer) el.classList.add('wrong');
+  else score++;
+  document.getElementById('score').textContent='得分：'+score+' / '+data.length;
+
+  if(current === data.length-1){
+    document.getElementById('finishBtn').style.display='inline-block';
+    document.getElementById('nextBtn').style.display='none';
+  } else {
+    document.getElementById('nextBtn').disabled=false;
+  }
+}
+
+document.getElementById('nextBtn').addEventListener('click',()=>{
+  current++;
+  loadQuestion();
+});
+
+document.getElementById('finishBtn').addEventListener('click',()=>{
+  let msg = "";
+  if(score === data.length) msg = "🎉 完美！你是历史小博士！💯";
+  else if(score >= data.length * 0.8) msg = "🎉 太棒了！掌握得很好了！💪";
+  else msg = "💪 继续加油，多复习一下课本哦！📚";
+  
+  document.getElementById('result').textContent = `总得分：${score} / ${data.length} \n ${msg}`;
+  document.getElementById('finishBtn').style.display='none';
+});
+
+document.getElementById('restart').addEventListener('click',()=>{
+  if(confirm('确定重做测验吗？')){
+    current=0;
+    score=0;
+    document.getElementById('score').textContent='得分：0 / '+data.length;
+    document.getElementById('nextBtn').style.display='inline-block';
+    document.getElementById('nextBtn').disabled=true;
+    loadQuestion();
+  }
+});
+
+loadQuestion();
+</script>
+</body>
+</html>
